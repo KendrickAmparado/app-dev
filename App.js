@@ -1,20 +1,60 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import WelcomeScreen from './Screens/WelcomeScreens';
+import LoginScreen from './Screens/LoginScreens';
+import SignupScreen from './Screens/SignupScreens';
+import MainTabNavigator from './Screens/MainTabNavigator';
+import { UserProvider, UserContext } from './UserContext';
+
+
+const Stack = createNativeStackNavigator();
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <UserProvider>
+      <UserContext.Consumer>
+        {({ userInfo }) => (
+          <NavigationContainer>
+            <StatusBar style="auto" />
+            <Stack.Navigator 
+              initialRouteName="Welcome"
+              screenOptions={{
+                headerStyle: {
+                  backgroundColor: '#4a90e2',
+                },
+                headerTintColor: '#fff',
+                headerTitleStyle: {
+                  fontWeight: 'bold',
+                },
+              }}
+            >
+              <Stack.Screen 
+                name="Welcome" 
+                component={WelcomeScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen 
+                name="Login"
+                component={LoginScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen 
+                name="Signup"
+                component={SignupScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen 
+                name="Main"
+                component={MainTabNavigator}
+                options={{ headerShown: false }}
+                key={userInfo ? `${userInfo.name || ''}-${userInfo.id || ''}` : 'main'}
+              />
+            </Stack.Navigator>
+          </NavigationContainer>
+        )}
+      </UserContext.Consumer>
+    </UserProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+// End of App.js
